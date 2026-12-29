@@ -80,6 +80,7 @@ public final class CompassConfigScreen extends Screen {
                     (int) Math.round(working.markerFadeStrength * 100.0),
                     v -> working.markerFadeStrength = v / 100.0, "%");
             y += row;
+            addToggle(left, y, columnWidth, "Player locator dots", () -> working.showPlayerLocator, v -> working.showPlayerLocator = v);
             addIntSlider(right, y, columnWidth, "Spawn/death fade strength", 0, 100,
                     (int) Math.round(working.persistentFadeStrength * 100.0),
                     v -> working.persistentFadeStrength = v / 100.0, "%");

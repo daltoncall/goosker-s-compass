@@ -18,6 +18,7 @@ public final class CompassConfig {
     public boolean showServerWaypoints = true;
     public boolean showSpawn = true;
     public boolean showDeaths = true;
+    public boolean showPlayerLocator = true;
     public boolean deathsIgnoreRange = true;
     public boolean showLabels = true;
     public boolean showDistances = true;
@@ -72,6 +73,7 @@ public final class CompassConfig {
         c.showServerWaypoints = showServerWaypoints;
         c.showSpawn = showSpawn;
         c.showDeaths = showDeaths;
+        c.showPlayerLocator = showPlayerLocator;
         c.deathsIgnoreRange = deathsIgnoreRange;
         c.showLabels = showLabels;
         c.showDistances = showDistances;

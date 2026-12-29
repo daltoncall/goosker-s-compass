@@ -55,3 +55,19 @@ publishing {
         }
     }
 }
+
+
+sourceSets.test.java.srcDir 'tests'
+tasks.register('graveRegression', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.goosker.compass.client.hud.GraveRecoveryTest'
+}
+tasks.named('check') { dependsOn 'graveRegression' }
+
+tasks.register('locatorRegression', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.goosker.compass.client.hud.LocatorRegressionTest'
+}
+tasks.named('check') { dependsOn 'locatorRegression' }

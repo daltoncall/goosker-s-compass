@@ -4,6 +4,7 @@ import com.goosker.compass.GooskersCompass;
 import com.goosker.compass.client.config.CompassConfig;
 import com.goosker.compass.client.config.ConfigManager;
 import com.goosker.compass.network.SpawnState;
+import com.goosker.compass.network.LocatorDot;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.entity.BlockEntity;
@@ -62,7 +63,46 @@ public final class CompassHudRenderer {
             List<VisibleMarker> visible = collectVisibleMarkers(player, yaw, centerX, width, config);
             visible.sort(Comparator.comparingInt(v -> v.marker.type().priority()));
             for (VisibleMarker marker : visible) drawMarker(context, marker, y);
+            if (config.showPlayerLocator) drawPlayerLocator(context, player, yaw, player.getPitch(tickDelta),
+                    client.options.getFov().getValue(), centerX, y, width, config);
             drawFocusedLabel(context, client.textRenderer, visible, centerX, y, config);
+        } finally {
+            context.getMatrices().pop();
+        }
+    }
+
+    private static void drawPlayerLocator(DrawContext context, ClientPlayerEntity player, float yaw, float pitch,
+                                          int fov, int centerX, int y, int width, CompassConfig config) {
+        double halfSpan = config.compassSpanDegrees / 2.0;
+        String dimension = player.getWorld().getRegistryKey().getValue().toString();
+        for (LocatorDot dot : LocatorState.dots(dimension)) {
+            double relative = LocatorState.relativeYaw(dot.yaw(), yaw);
+            if (Math.abs(relative) > Math.min(60.0, halfSpan)) continue;
+            int x = LocatorState.dotX(relative, centerX, width, halfSpan, dot.size());
+            int vertical = LocatorState.verticalDirection(dot.pitch(), pitch, fov);
+            drawLocatorDot(context, x, y, dot.size(), vertical);
+        }
+    }
+
+    private static void drawLocatorDot(DrawContext context, int x, int y, int size, int vertical) {
+        context.getMatrices().push();
+        context.getMatrices().translate(0.0, 0.0, 110.0);
+        try {
+            int left = x - size / 2;
+            int top = y + 13 - size / 2;
+            // A compact white pixel-circle with subtle black backing; no icon extends outside the bar.
+            context.fill(left - 1, top - 1, left + size + 1, top + size + 1, 0xD0111316);
+            for (int row = 0; row < size; row++) {
+                int inset = size >= 4 && (row == 0 || row == size - 1) ? 1 : 0;
+                context.fill(left + inset, top + row, left + size - inset, top + row + 1, 0xFFFFFFFF);
+            }
+            if (vertical < 0) {
+                context.fill(x, y + 8, x + 1, y + 9, 0xFFFFFFFF);
+                context.fill(x - 1, y + 9, x + 2, y + 10, 0xFFFFFFFF);
+            } else if (vertical > 0) {
+                context.fill(x - 1, y + 17, x + 2, y + 18, 0xFFFFFFFF);
+                context.fill(x, y + 18, x + 1, y + 19, 0xFFFFFFFF);
+            }
         } finally {
             context.getMatrices().pop();
         }
@@ -326,6 +366,7 @@ public final class CompassHudRenderer {
                     markerAlpha(MarkerType.DEATH, 5000.0, config));
             drawPreviewIcon(context, ICON_SPAWN, centerX + width * 3 / 10, y,
                     markerAlpha(MarkerType.SPAWN, 7500.0, config));
+            if (config.showPlayerLocator) drawLocatorDot(context, centerX + width * 2 / 10, y, 5, 0);
         } finally {
             context.getMatrices().pop();
         }

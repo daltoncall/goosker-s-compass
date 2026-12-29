@@ -1,3 +1,18 @@
+# beta-2.0.0
+
+- Added server-authoritative multiplayer locator dots, a white compact distance-adaptive indicator matching the compass's heading and scale.
+- Honors same-dimension visibility, crouching, invisibility, head/pumpkin disguises and spectator visibility.
+- Tracks online players beyond client entity tracking distance without loading chunks, and clears on disconnect or an empty snapshot.
+- Client toggle in Markers and a server-wide compassLocatorBar gamerule.
+- Retains beta-1.0.0 grave retrieval fixes.
+
+# beta-1.0.0
+
+- Replaced Forgotten Graves death-history markers with per-player, server-authoritative unretrieved grave snapshots across all dimensions.
+- Clears recovered grave icons immediately on snapshot receipt, including an empty snapshot, and excludes old Xaero/vanilla cache markers in grave mode.
+- Uses actual grave placement coordinates and timestamps, preserves regular waypoints and non-grave fallback, and sends updates only when changed (checked twice per second).
+- Requires an updated client and server for Forgotten Graves. Retention follows the grave mod's saved backup records.
+
 # beta-1.1.18
 
 - Added HUD setting "Hide with Tab (Player List)", enabled by default, including for existing configs.

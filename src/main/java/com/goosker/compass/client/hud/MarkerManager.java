@@ -3,6 +3,7 @@ package com.goosker.compass.client.hud;
 import com.goosker.compass.client.compat.WaystonesCompat;
 import com.goosker.compass.client.compat.XaeroCompat;
 import net.minecraft.client.MinecraftClient;
+import net.fabricmc.loader.api.FabricLoader;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -17,7 +18,7 @@ public final class MarkerManager {
     private MarkerManager() {}
 
     public static void tick(MinecraftClient client) {
-        DeathTracker.tick(client);
+        if (!useGraves()) DeathTracker.tick(client);
         if (client.player == null || client.world == null) {
             clear();
             return;
@@ -28,6 +29,15 @@ public final class MarkerManager {
         }
         ticks = 0;
         refresh(client);
+    }
+
+    private static boolean useGraves() {
+        return GraveSnapshot.useGraves(FabricLoader.getInstance().isModLoaded("forgottengraves"));
+    }
+
+    public static void gravesChanged() {
+        // Replace immediately, including when the list becomes empty.
+        cached = GraveSnapshot.merge(cached);
     }
 
     public static void clear() {
@@ -54,6 +64,6 @@ public final class MarkerManager {
             if (dedupe.add(marker.dedupeKey())) result.add(marker);
         }
 
-        cached = DeathWaypointCache.merge(result);
+        cached = useGraves() ? GraveSnapshot.merge(result) : DeathWaypointCache.merge(result);
     }
 }
